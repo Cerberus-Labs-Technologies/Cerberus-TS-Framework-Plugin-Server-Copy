@@ -1,4 +1,4 @@
-package labs.cerberus.plugins.example
+package labs.cerberus.plugins.servercopy
 
 import java.util.jar.JarFile
 import kotlin.test.*

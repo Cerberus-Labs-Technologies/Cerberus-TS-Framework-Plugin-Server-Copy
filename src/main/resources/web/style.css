@@ -1,7 +1,185 @@
-[data-plugin-page] .example-status { border: 1px solid #dfe3eb; border-radius: 12px; padding: 24px; background: var(--background, white); }
-[data-plugin-page] .example-status h2 { font-size: 22px; font-weight: 600; }
-[data-plugin-page] .example-status p { margin-top: 16px; line-height: 1.6; }
-[data-plugin-page] .example-status dl { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; margin: 24px 0; }
-[data-plugin-page] .example-status dt { font-weight: 600; }
-[data-plugin-page] .example-status dd { margin: 0; overflow-wrap: anywhere; }
-@media(max-width: 480px) { [data-plugin-page] .example-status { padding: 18px; } [data-plugin-page] .example-status dl { grid-template-columns: 1fr; gap: 6px; } [data-plugin-page] .example-status dd { margin-bottom: 12px; } }
+.copy-page {
+    display: grid;
+    gap: 1.25rem;
+    color: var(--foreground);
+}
+.copy-page * {
+    box-sizing: border-box;
+}
+.copy-intro {
+    max-width: 76ch;
+    color: var(--muted-foreground);
+}
+.copy-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+.copy-panel,
+.copy-job {
+    padding: 1.35rem;
+    border: 1px solid var(--border);
+    background: var(--card);
+    border-radius: 1rem;
+    min-width: 0;
+}
+.copy-page h3 {
+    margin: 0 0 0.65rem;
+    font-size: 1.1rem;
+}
+.copy-page h4 {
+    margin: 1rem 0 0.4rem;
+}
+.copy-page p {
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+.copy-panel > p,
+.copy-muted,
+.copy-page small {
+    color: var(--muted-foreground);
+}
+.copy-page small {
+    font-size: 0.8rem;
+}
+.copy-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.copy-page label {
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+}
+.copy-wide {
+    grid-column: 1/-1;
+}
+.copy-page input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+}
+.copy-page input:focus-visible,
+.copy-page button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+}
+.copy-page button {
+    border: 1px solid var(--border);
+    border-radius: 0.55rem;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    font: inherit;
+    font-weight: 600;
+    padding: 0.7rem 0.95rem;
+    cursor: pointer;
+    white-space: normal;
+}
+.copy-page button[type="submit"],
+.copy-page [data-apply] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+.copy-page button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.copy-page .copy-check {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+.copy-check input {
+    width: 1rem;
+    height: 1rem;
+}
+.copy-page fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+.copy-snapshot {
+    border-top: 1px solid var(--border);
+    padding: 0.9rem 0;
+}
+.copy-snapshot p {
+    margin: 0.4rem 0;
+}
+.copy-heading {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+.copy-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+.copy-page pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: inherit;
+    color: var(--muted-foreground);
+    max-height: 20rem;
+    overflow: auto;
+}
+.copy-page summary {
+    cursor: pointer;
+    padding: 0.7rem 0;
+    font-weight: 600;
+}
+.copy-page ul {
+    padding-left: 1.35rem;
+}
+.copy-page li {
+    margin: 0.4rem 0;
+    overflow-wrap: anywhere;
+}
+.copy-page [data-error] {
+    color: var(--destructive);
+    border: 1px solid var(--destructive);
+    border-radius: 0.65rem;
+    padding: 1rem;
+}
+.copy-page [data-confirm] {
+    max-width: 28rem;
+}
+.copy-page [data-apply] {
+    margin-top: 1rem;
+}
+.copy-page [hidden] {
+    display: none !important;
+}
+@media (max-width: 900px) {
+    .copy-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 480px) {
+    .copy-fields {
+        grid-template-columns: 1fr;
+    }
+    .copy-panel,
+    .copy-job {
+        padding: 1rem;
+    }
+    .copy-actions button {
+        width: 100%;
+    }
+    .copy-heading {
+        align-items: stretch;
+    }
+    .copy-actions {
+        width: 100%;
+    }
+}

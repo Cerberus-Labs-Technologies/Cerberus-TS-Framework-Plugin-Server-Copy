@@ -1,17 +1,13 @@
-# Template-Prüfung
+# Server-Copy-Prüfung
 
-Geprüft am 30. November 2026 gegen Cerberus TS `6be3006` (API 2.0), JDK 21.
+Geprüft am 1. Dezember 2026 mit JDK 21 und Framework-API `2.0.0-fce2aa4`.
 
-- Eigenständiger Build mit `./gradlew clean build` und aktiver SHA-256-Abhängigkeitsprüfung: sechs JUnit-Tests erfolgreich. Kein Framework-Checkout und keine TeamSpeak-Zugangsdaten nötig.
-- Das gebaute JAR wurde im echten Framework-Webinterface hochgeladen und ohne Neustart aktiviert. Die lokale Testinstanz verwendet einen simulierten TeamSpeak-Query-Server und greift auf keinen produktiven Server zu.
-- Plugin-API mit Token zugänglich, ohne Token gesperrt; ein Lesetoken kann das Plugin nicht deaktivieren.
-- Eigene Plugin-Seite mit tatsächlichen API-Daten; geprüft bei 1440, 768, 390 und 320 Pixel Breite. Keine Browserfehler.
-- Konsolenbefehle: `example` → `Hallo CONSOLE!`, `ex "Kotlin Welt"` → `Hallo Kotlin Welt!`, ungültige Argumente → Usage.
-- Betreiber-Konfiguration geändert, `example-reload` ausgeführt, danach `example Cerberus` → `Willkommen Cerberus.`.
-- Deaktivierung entfernt API und Navigation. Erneute Aktivierung stellt beides wieder her und erhält die Betreiber-Konfiguration. Löschen entfernt das Plugin, erhält aber sein Datenverzeichnis.
+- Eigenständiger `./gradlew clean build verifyIdeSources` gegen den veröffentlichten API-Snapshot, SHA-256-Abhängigkeitsprüfung aktiv; Quellen für 15 ausgewählte Abhängigkeiten geprüft.
+- Neun JUnit-Prüfungen: korrektes Plugin-JAR ohne eingebettetes Framework/Kotlin; Hierarchie und Vorgänger-IDs neu zugeordnet; Beschreibungen erhalten; Default-Channel/alte Objekte unverändert; Name-/Strukturkonflikte ohne Schreibzugriff abgelehnt; Teilimport-Journal ohne erzwungenen Rollback; lesbare Rechte nach Namen statt numerischer Source-IDs; explizite Rechtefehler; servergebundene Icon-Verweise ausgelassen; Zielserverwechsel abgebrochen; Snapshot-Speicherung, Roundtrip und Pfadvalidierung.
+- Neun Browser-/Integrationsprüfungen im tatsächlichen Framework mit simuliertem Quellclient/Zielserver: JAR hochladen und sofort aktivieren; normale Cookie-Anmeldung; Aufnahme; Klartext-Vorschau ohne HTML-Ausführung; erhaltene Channel-Anordnung; Vorlagen nach Deaktivieren/Aktivieren; keine Passwörter im Speicherformat; schreibfreie Vorschau; Bestätigung; Import von drei Channels und zwei Gruppen samt Journal; Kollision und fehlende Tokenrechte; Löschen einer Vorlage erhält Serverobjekte.
+- Browser bei 1440, 768, 390 und 320 Pixel Breite, jeweils hell/dunkel: kein horizontaler Überlauf, keine Browserfehler. Alle Test-Clientverbindungen wurden wieder geschlossen.
+- Live-Quelltest gegen TeamSpeak 6: echter normaler Client liest 16 Channels mit Beschreibungsfeldern sowie je sieben Server-/Channelgruppen. Channel-Reihenfolge validiert; Vorlage gespeichert und erfolgreich erneut gelesen. Gruppenrechte wurden dem Gast mit TS 2568 verweigert und ausdrücklich als Lücke dokumentiert. Es wird keine vollständige Rechtekopie mit Gastberechtigungen behauptet.
+- Live-Zieltest gegen TeamSpeak 6: eigener Testbereich mit zwei Channels aus den tatsächlich gelesenen Eigenschaften und zwei unzugewiesenen Gruppen angelegt, einschließlich Gruppenrechten und Sortierung. Kein Importwarnhinweis; alle fünf neuen Testobjekte danach ohne Zwang wieder entfernt; bestehende Channels blieben erhalten.
+- Die Framework-Lesefunktion besitzt zusätzlich fünf Unit-Tests für Bootstrap-/Notification-Verarbeitung, leere Wire-Felder, Credential-Filterung, verweigerte Zugriffe, unbekannte Permission-IDs, Abbruch, injizierte Provider und die Zuordnung gleichzeitiger fremder Beschreibungsereignisse.
 
-Die elf Browserprüfungen sind in [integration-validation.json](integration-validation.json) festgehalten. Die wiederholbaren Command-/Paketprüfungen liegen unter `src/test/kotlin`; die Browserprüfung nutzt das separate lokale Test-Harness des Frameworks. Der GitHub-Workflow führt die eigenständigen Builds zusätzlich auf Linux und Windows aus.
-
-Nach dem Update auf API `2.0.0-6be3006` erneut gebaut und über das Webinterface geladen: alle sechs Tests und elf Browserprüfungen erfolgreich. Zusätzlich im isolierten Harness ein `ClientJoinEvent` veröffentlicht: der neue Template-Listener protokolliert den Beitritt; nach dem Löschen reagiert er nicht mehr. Die echte Zuordnung vom Query-Datenstrom zu den typisierten Events prüft der Framework-Test `TeamSpeakEventsTest`.
-
-Nach dem IntelliJ-Quellenfehler zusätzlich `./gradlew clean build verifyIdeSources` mit aktiver Prüfsummenprüfung ausgeführt: sechs Tests erfolgreich und Quellen-JARs für 14 ausgewählte Abhängigkeiten geprüft. 13 fehlende Quellen-Prüfsummen ergänzt; bestehende Einträge unverändert. Der Quellen-Check ist in beiden CI-Builds (Linux und Windows) enthalten.
+Die neun Webprüfungen stehen in [integration-validation.json](integration-validation.json). Das wiederholbare Fixture und der Browser-Test liegen unter `tools/`, Bedienung im [README](../README.md). Live-Zugangsdaten, Identitäten und echte Servervorlagen sind nicht Bestandteil des Repositorys.

@@ -1,6 +1,6 @@
-Cerberus TS Plugin Template — Cerberus Labs
+Cerberus TS Server Copy — Cerberus Labs
 
-Template sources are MIT licensed. The Gradle wrapper scripts and wrapper JAR
+Plugin sources and their template foundation are MIT licensed. The Gradle wrapper scripts and wrapper JAR
 originate from Gradle and retain their Apache License 2.0 notices.
 https://github.com/gradle/gradle/blob/master/LICENSE
 

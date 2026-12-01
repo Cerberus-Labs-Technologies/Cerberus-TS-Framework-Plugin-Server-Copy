@@ -30,10 +30,11 @@ repositories {
 kotlin { jvmToolchain(21) }
 
 // Framework and Kotlin are provided by the bot. This build creates a plain plugin JAR.
-val cerberusApi = "labs.cerberus:cerberus-ts-api:$apiVersion"
+val cerberusApi: Any = providers.gradleProperty("cerberusApiJar").orNull?.let { files(it) } ?: "labs.cerberus:cerberus-ts-api:$apiVersion"
 dependencies {
     compileOnly(cerberusApi)
     testImplementation(cerberusApi)
+    testRuntimeOnly("org.yaml:snakeyaml:2.7")
     testImplementation(kotlin("test-junit5"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.14.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.14.1")

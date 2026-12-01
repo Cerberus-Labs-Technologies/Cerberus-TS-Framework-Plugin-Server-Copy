@@ -1,57 +1,42 @@
 {
   "mode": "isolated-framework-fixture",
-  "frameworkCommit": "6be3006",
   "checks": [
     {
-      "name": "Built template JAR uploads and activates without restarting",
+      "name": "Actual plugin JAR uploads and enables without restart",
       "passed": true
     },
     {
-      "name": "Plugin status API requires a token and supports read-only access",
+      "name": "Web page captures a full-client snapshot and displays it",
       "passed": true
     },
     {
-      "name": "Plugin web page renders real API data",
+      "name": "Names descriptions and groups render as text in correct sibling and parent order",
       "passed": true
     },
     {
-      "name": "Plugin page fits 1440px",
+      "name": "Snapshot survives plugin disable and enable without storing a source password",
       "passed": true
     },
     {
-      "name": "Plugin page fits 768px",
+      "name": "Dry run writes nothing and confirmation is required for actual import",
       "passed": true
     },
     {
-      "name": "Plugin page fits 390px",
+      "name": "Actual UI import creates remapped channels groups and a durable journal",
       "passed": true
     },
     {
-      "name": "Plugin page fits 320px",
+      "name": "A repeated destination name is rejected and read tokens cannot capture or import",
       "passed": true
     },
     {
-      "name": "Reloaded operator configuration is exposed immediately",
+      "name": "UI fits desktop tablet and mobile in light and dark themes",
       "passed": true
     },
     {
-      "name": "Disabling unregisters routes and navigation",
-      "passed": true
-    },
-    {
-      "name": "Reactivation preserves operator configuration and restores web page",
-      "passed": true
-    },
-    {
-      "name": "Deletion unloads template JAR and retains plugin data",
+      "name": "Deleting a saved snapshot leaves imported server objects intact",
       "passed": true
     }
   ],
-  "browserErrors": [],
-  "eventListenerProbe": {
-    "event": "ClientJoinEvent",
-    "source": "published explicitly by isolated harness; native wire mapping covered by framework tests",
-    "loadedTemplateListenerInvoked": true,
-    "removedAfterPluginDeletion": true
-  }
+  "browserErrors": []
 }
