@@ -66,4 +66,11 @@ class CaptureWorkflowTest {
         }
         assertEquals(CaptureStep.SAVE, error.step); assertContains(captureFailureMessage(error), "Schreibrechte")
     }
+    @Test fun `known server refusal takes precedence over a nested library timeout without exposing its details`() {
+        val message=captureFailureMessage(CaptureFailure(CaptureStep.CONNECT, java.io.IOException("VOICE_IDENTITY_REJECTED", TimeoutException("private error details"))))
+        assertContains(message,"Client-Identität");assertContains(message,"Sicherheitsstufe")
+        assertFalse("Voice-UDP-Port" in message);assertFalse("private error details" in message)
+        assertContains(captureFailureMessage(CaptureFailure(CaptureStep.CONNECT,java.io.IOException("VOICE_PASSWORD_REJECTED"))),"Passwort abgelehnt")
+    }
+
 }

@@ -44,6 +44,18 @@ internal fun captureSource(
 
 internal fun captureFailureMessage(failure: CaptureFailure): String {
     val reason = failure.cause!!
+    val rejection = generateSequence(reason) { it.cause }.take(12).firstNotNullOfOrNull { cause ->
+        when (cause.message) {
+            "VOICE_IDENTITY_REJECTED" -> "Die Quelle lehnt die Client-Identität ab. Framework aktualisieren; die gespeicherte Identität benötigt möglicherweise eine höhere Sicherheitsstufe."
+            "VOICE_PASSWORD_REJECTED" -> "Der Quellserver hat das Server-Passwort abgelehnt."
+            "VOICE_BANNED" -> "Der Quellserver hat den Client gesperrt. Eine Freigabe durch seine Serververwaltung ist erforderlich."
+            "VOICE_FLOOD_REJECTED" -> "Der Quellserver begrenzt die Verbindungen. Vor einem erneuten Versuch warten."
+            "VOICE_VERSION_REJECTED" -> "Der Quellserver lehnt die Client-Version ab. Framework aktualisieren."
+            "VOICE_CLONES_REJECTED" -> "Der Quellserver erlaubt keine weitere Verbindung mit dieser Identität. Vorherigen Client trennen."
+            else -> null
+        }
+    }
+    if (rejection != null) return rejection
     val timeout = generateSequence(reason) { it.cause }.take(12).any { it is TimeoutException }
     if (failure.step == CaptureStep.CONNECT && timeout) return "Zeitüberschreitung beim Verbinden mit der Quelle. Voice-UDP-Port und Erreichbarkeit prüfen. Bei geschützten Servern das Server-Passwort eingeben und das Framework auf den Stand mit Passwortkorrektur aktualisieren."
     return "${failure.step.label} fehlgeschlagen (${reason.javaClass.simpleName}). " + when (failure.step) {
