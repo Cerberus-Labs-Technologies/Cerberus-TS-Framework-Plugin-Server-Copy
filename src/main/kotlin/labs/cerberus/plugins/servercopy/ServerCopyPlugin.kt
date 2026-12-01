@@ -22,7 +22,7 @@ class ServerCopyPlugin : JavaPlugin() {
         check(VoiceConnection::class.java.methods.any { it.name == "readServerStructure" }) { "Framework aktualisieren: Die Client-Struktur-API fehlt." }
         saveDefaultConfig(); snapshots=SnapshotStore(dataFolder.toPath().resolve("snapshots"))
         own(AutoCloseable {
-            stopping.set(true); connection?.close(); worker.shutdownNow(); worker.awaitTermination(3,TimeUnit.SECONDS)
+            stopping.set(true); try { connection?.close() } finally { worker.shutdownNow(); worker.awaitTermination(3,TimeUnit.SECONDS) }
         })
         getCommand("servercopy")!!.setExecutor { sender,_,_,args ->
             when(args.firstOrNull()?.lowercase()) {
@@ -46,9 +46,10 @@ class ServerCopyPlugin : JavaPlugin() {
                 try { val result=action(); job=mapOf("phase" to "done","message" to "Aktion abgeschlossen.","result" to result) }
                 catch(failure: Exception) {
                     val message=when(failure) {
+                        is CaptureFailure -> captureFailureMessage(failure)
                         is IllegalArgumentException,is IllegalStateException -> failure.message ?: "Ungültige Struktur."
                         is labs.cerberus.ts.query.QueryException -> "TeamSpeak hat die Aktion abgelehnt (TS ${failure.error.id}). Bereits angelegte Objekte stehen im Importprotokoll."
-                        else -> "Aktion fehlgeschlagen (${failure.javaClass.simpleName}). Verbindung, Sichtbarkeit und Rechte prüfen. Bereits angelegte Objekte stehen im Importprotokoll."
+                        else -> "Aktion fehlgeschlagen (${failure.javaClass.simpleName}). Verbindung, Sichtbarkeit und Rechte prüfen." + if(phase=="importing") " Bereits angelegte Objekte stehen im Importprotokoll." else ""
                     }
                     job=mapOf("phase" to "error","message" to message); logger.warning(message)
                 } finally { connection=null; busy.set(false) }
@@ -68,15 +69,13 @@ class ServerCopyPlugin : JavaPlugin() {
         return submit("capturing") {
             val identityKey=java.security.MessageDigest.getInstance("SHA-256").digest("${host.lowercase(java.util.Locale.ROOT)}:$port".toByteArray()).joinToString("") { "%02x".format(it.toInt() and 255) }
             val identity=dataFolder.toPath().resolve("identities").resolve("$identityKey.ini")
-            run {
-                val provider=getService(VoiceService::class.java).provider("ts3j")
-                provider.connect(host,port,identity.toString(),nickname,password).use { client ->
-                    connection=client; check(!stopping.get()) { "Plugin wird deaktiviert." }
-                    job=mapOf("phase" to "capturing","message" to "Client ${client.clientId} liest Channels, Beschreibungen und Gruppen …")
-                    val visible=client.readServerStructure(); val snapshot=Snapshot.capture(name,host,port,visible)
-                    snapshots.save(snapshot); mapOf("snapshot" to snapshot.summary(),"warnings" to snapshot.warnings)
-                }
-            }
+            val provider=getService(VoiceService::class.java).provider("ts3j")
+            val snapshot=captureSource(name,host,port,
+                connect={ provider.connect(host,port,identity.toString(),nickname,password) },
+                connected={ client -> connection=client; check(!stopping.get()) { "Plugin wird deaktiviert." } },
+                progress={ step -> job=mapOf("phase" to "capturing","step" to step.name.lowercase(),"message" to "${step.label} …") },
+                save=snapshots::save)
+            mapOf("snapshot" to snapshot.summary(),"warnings" to snapshot.warnings)
         }
     }
     fun options(values: Map<String,Any?>): ImportOptions {

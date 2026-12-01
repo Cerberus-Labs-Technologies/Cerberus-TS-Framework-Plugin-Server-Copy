@@ -8,7 +8,7 @@ assert.equal(meta.mode, "fixture");
 const base = meta.url,
     checks = [],
     errors = [];
-const plugin = await fs.readFile("build/libs/server-copy-1.0.0.jar");
+const plugin = await fs.readFile("build/libs/server-copy-1.0.1.jar");
 async function request(path, method = "GET", body, token = meta.admin) {
     const response = await fetch(base + path, {
         method,

@@ -5,8 +5,8 @@ Ein Cerberus-Plugin von **Cerberus Labs**. Ein eigener normaler TeamSpeak-Client
 ## Installation
 
 1. Framework auf Commit [`fce2aa4`](https://github.com/Cerberus-Labs-Technologies/Cerberus-TS-Framework/commit/fce2aa4) oder neuer aktualisieren. API-Snapshot: [`2.0.0-fce2aa4`](https://github.com/Cerberus-Labs-Technologies/Cerberus-TS-Framework/releases/tag/api-2.0.0-fce2aa4). Dieses Plugin benötigt die neue `VoiceConnection.readServerStructure()`-API. Ein älterer Framework-Container muss aktualisiert werden.
-2. Das fertige [Release-JAR](https://github.com/Cerberus-Labs-Technologies/Cerberus-TS-Framework-Plugin-Server-Copy/releases/download/v1.0.0/server-copy-1.0.0.jar) herunterladen. Alternativ mit JDK 21 `./gradlew build verifyIdeSources` ausführen oder das JAR aus dem GitHub-Actions-Artefakt `plugin-Linux` verwenden.
-3. `build/libs/server-copy-1.0.0.jar` im Framework unter **Plugins → JAR hinzufügen → Aktivieren** laden. Ein Neustart des Frameworks ist dafür nicht nötig.
+2. Das fertige [Release-JAR](https://github.com/Cerberus-Labs-Technologies/Cerberus-TS-Framework-Plugin-Server-Copy/releases/download/v1.0.1/server-copy-1.0.1.jar) herunterladen. Alternativ mit JDK 21 `./gradlew build verifyIdeSources` ausführen oder das JAR aus dem GitHub-Actions-Artefakt `plugin-Linux` verwenden.
+3. `build/libs/server-copy-1.0.1.jar` im Framework unter **Plugins → JAR hinzufügen → Aktivieren** laden. Ein Neustart des Frameworks ist dafür nicht nötig.
 4. **Server Copy** öffnen. Schreibaktionen benötigen ein Web-Admin-Konto; Musik- und Lesekonten können keine Aufnahme oder Übertragung starten. Konsolen-/Chatstatus: `servercopy status` und `servercopy list`, im Chat mit `!`; Recht `servercopy.admin`.
 
 ## Aufnahme
@@ -53,3 +53,9 @@ Der Quellserver wird über das Clientprotokoll gelesen, das Ziel über die beste
 ### Isolierter Webtest
 
 `tools/CopyIntegration.java` startet das echte Framework mit simuliertem Quellclient und Zielserver. Keine echten Serverdaten oder Zugangsdaten sind nötig. Mit dem Framework-Classpath kompilieren und starten; die Ausgabe `READY metadata=…` nennt eine private Metadatei. Danach `tools/check-integration.mjs <metadata.json>` mit Node und Playwright ausführen (`CERBERUS_PLAYWRIGHT_MODULE` kann auf `@playwright/test/index.mjs` des Frameworks zeigen, `CERBERUS_BROWSER` auf Chromium). Der Test lädt das tatsächliche JAR hoch, nutzt reguläre Cookie-Anmeldung und überprüft das Webinterface. Für jeden vollständigen Durchlauf einen frischen Fixture starten. `stop` beendet ihn. Metadateien enthalten Testzugänge und gehören nicht ins Repository.
+
+### Passwortgeschützte Quellen und Zeitüberschreitungen
+
+Für geschützte Quellserver das normale Server-Passwort im Aufnahmeformular eintragen. Das Framework muss die Passwortkorrektur für TS3J enthalten ([Commit `05e7a67`](https://github.com/Cerberus-Labs-Technologies/Cerberus-TS-Framework/commit/05e7a67)); das Plugin allein kann den Verbindungsaufbau älterer Framework-Versionen nicht korrigieren. Den aktuellen Framework-Container laden und neu starten. Angegeben wird der Voice-UDP-Port, nicht der SSH-/HTTP-Query-Port.
+
+Aufnahmen melden den fehlgeschlagenen Schritt (Verbinden, Auslesen, Prüfen oder Speichern). Ein Timeout beim Abmelden verwirft eine bereits gelesene Vorlage nicht mehr; die Vorlage enthält dann einen Hinweis. Das Importprotokoll betrifft ausschließlich Importe auf den Zielserver.
